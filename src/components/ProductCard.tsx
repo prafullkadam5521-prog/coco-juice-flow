@@ -2,53 +2,79 @@ import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
 import { Product } from "@/data/products";
 import { useCart } from "@/context/CartContext";
-import { ShoppingCart } from "lucide-react";
+import { ShoppingCart, Plus } from "lucide-react";
 import { toast } from "sonner";
 
-const ProductCard = ({ product }: { product: Product }) => {
+const ProductCard = ({ product, index = 0 }: { product: Product; index?: number }) => {
   const { addToCart } = useCart();
 
-  const handleAdd = () => {
+  const handleAdd = (e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
     addToCart(product);
-    toast.success(`${product.flavor} juice added to cart!`);
+    toast.success(`${product.flavor} juice added to cart!`, {
+      icon: "🧃",
+    });
   };
 
   return (
     <motion.div
-      initial={{ opacity: 0, y: 30 }}
+      initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      whileHover={{ y: -6 }}
-      transition={{ duration: 0.4 }}
-      className="group bg-card rounded-2xl overflow-hidden shadow-card hover:shadow-card-hover transition-shadow duration-300"
+      viewport={{ once: true, margin: "-50px" }}
+      transition={{ duration: 0.5, delay: index * 0.1, ease: [0.25, 0.46, 0.45, 0.94] }}
+      className="group"
     >
-      <Link to={`/product/${product.id}`}>
-        <div className="relative aspect-[4/3] overflow-hidden">
-          <img
-            src={product.image}
-            alt={product.name}
-            className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
-          />
+      <Link to={`/product/${product.id}`} className="block">
+        <div className="relative bg-card rounded-3xl overflow-hidden shadow-card transition-all duration-500 hover:shadow-card-hover hover:-translate-y-2">
+          {/* Image container with gradient overlay */}
+          <div className="relative aspect-[4/3] overflow-hidden">
+            <img
+              src={product.image}
+              alt={product.name}
+              className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
+            />
+            <div className="absolute inset-0 bg-gradient-to-t from-foreground/20 via-transparent to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-500" />
+            
+            {/* Floating add button */}
+            <motion.button
+              onClick={handleAdd}
+              whileHover={{ scale: 1.1 }}
+              whileTap={{ scale: 0.9 }}
+              className="absolute bottom-3 right-3 w-12 h-12 rounded-2xl bg-card/90 backdrop-blur-md flex items-center justify-center opacity-0 group-hover:opacity-100 translate-y-4 group-hover:translate-y-0 transition-all duration-400 shadow-card-hover hover:bg-primary hover:text-primary-foreground"
+            >
+              <Plus className="w-5 h-5" />
+            </motion.button>
+
+            {/* Size badge */}
+            <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-card/80 backdrop-blur-md text-xs font-semibold text-foreground/80">
+              {product.size}
+            </span>
+          </div>
+
+          {/* Content */}
+          <div className="p-5 md:p-6">
+            <h3 className="font-heading text-lg font-semibold text-foreground mb-1 group-hover:text-primary transition-colors duration-300">
+              {product.name}
+            </h3>
+            <p className="text-muted-foreground text-sm mb-4 line-clamp-1">{product.description}</p>
+            <div className="flex items-center justify-between">
+              <div>
+                <span className="font-heading text-2xl font-bold text-gradient-primary">₹{product.price}</span>
+              </div>
+              <motion.button
+                onClick={handleAdd}
+                whileHover={{ scale: 1.05 }}
+                whileTap={{ scale: 0.95 }}
+                className="flex items-center gap-2 bg-gradient-hero text-primary-foreground px-5 py-2.5 rounded-2xl text-sm font-semibold transition-all duration-300 shadow-button hover:shadow-glow"
+              >
+                <ShoppingCart className="w-4 h-4" />
+                Add
+              </motion.button>
+            </div>
+          </div>
         </div>
       </Link>
-      <div className="p-4 md:p-5">
-        <Link to={`/product/${product.id}`}>
-          <h3 className="font-heading text-lg font-semibold text-foreground mb-1 hover:text-primary transition-colors">
-            {product.name}
-          </h3>
-        </Link>
-        <p className="text-muted-foreground text-sm mb-3">{product.size}</p>
-        <div className="flex items-center justify-between">
-          <span className="font-heading text-xl font-bold text-primary">₹{product.price}</span>
-          <button
-            onClick={handleAdd}
-            className="flex items-center gap-2 bg-primary text-primary-foreground px-4 py-2 rounded-full text-sm font-semibold hover:opacity-90 transition-opacity shadow-button"
-          >
-            <ShoppingCart className="w-4 h-4" />
-            Add
-          </button>
-        </div>
-      </div>
     </motion.div>
   );
 };
