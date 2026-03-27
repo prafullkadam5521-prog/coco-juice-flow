@@ -1,16 +1,25 @@
 import { useParams, Link } from "react-router-dom";
-import { products } from "@/data/products";
+import { useProduct } from "@/hooks/useProducts";
+import { getProductImageUrl } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { useState } from "react";
 import { motion } from "framer-motion";
-import { ShoppingCart, Minus, Plus, ArrowLeft, Leaf, Droplets, Apple } from "lucide-react";
+import { ShoppingCart, Minus, Plus, ArrowLeft, Leaf, Droplets, Apple, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 
 const ProductDetail = () => {
   const { id } = useParams();
-  const product = products.find((p) => p.id === id);
+  const { product, isLoading } = useProduct(id);
   const { addToCart } = useCart();
   const [qty, setQty] = useState(1);
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin text-primary" />
+      </div>
+    );
+  }
 
   if (!product) {
     return (
@@ -23,9 +32,11 @@ const ProductDetail = () => {
     );
   }
 
+  const imageUrl = getProductImageUrl(product.image_url);
+
   const handleAdd = () => {
     addToCart(product, qty);
-    toast.success(`${qty}x ${product.flavor} juice added to cart!`, { icon: "🧃" });
+    toast.success(`${qty}x ${product.name} added to cart!`, { icon: "🧃" });
   };
 
   return (
@@ -44,7 +55,7 @@ const ProductDetail = () => {
             transition={{ duration: 0.6, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="relative rounded-3xl overflow-hidden shadow-card-hover"
           >
-            <img src={product.image} alt={product.name} className="w-full h-full object-cover" />
+            <img src={imageUrl} alt={product.name} className="w-full h-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-foreground/10 to-transparent" />
           </motion.div>
 
@@ -54,9 +65,11 @@ const ProductDetail = () => {
             transition={{ duration: 0.6, delay: 0.15, ease: [0.25, 0.46, 0.45, 0.94] }}
             className="flex flex-col"
           >
-            <span className="inline-flex items-center gap-2 text-sm font-semibold text-secondary uppercase tracking-[0.15em] mb-3">
-              {product.flavor} • {product.size}
-            </span>
+            {(product.flavor || product.size) && (
+              <span className="inline-flex items-center gap-2 text-sm font-semibold text-secondary uppercase tracking-[0.15em] mb-3">
+                {[product.flavor, product.size].filter(Boolean).join(" • ")}
+              </span>
+            )}
             <h1 className="font-heading text-3xl md:text-5xl font-bold text-foreground mb-5 leading-tight">{product.name}</h1>
             <p className="text-muted-foreground text-lg leading-relaxed mb-6">{product.description}</p>
 

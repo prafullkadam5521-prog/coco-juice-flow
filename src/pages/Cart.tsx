@@ -1,4 +1,5 @@
 import { useCart } from "@/context/CartContext";
+import { getProductImageUrl } from "@/data/products";
 import { Link } from "react-router-dom";
 import { motion, AnimatePresence } from "framer-motion";
 import { Minus, Plus, Trash2, ArrowRight, ShoppingBag, ArrowLeft } from "lucide-react";
@@ -47,11 +48,11 @@ const Cart = () => {
                 className="glass-card rounded-2xl p-4 md:p-5 flex gap-4 items-center"
               >
                 <div className="w-20 h-20 md:w-24 md:h-24 rounded-2xl overflow-hidden flex-shrink-0">
-                  <img src={item.product.image} alt={item.product.name} className="w-full h-full object-cover" />
+                  <img src={getProductImageUrl(item.product.image_url)} alt={item.product.name} className="w-full h-full object-cover" />
                 </div>
                 <div className="flex-1 min-w-0">
                   <h3 className="font-heading font-semibold text-foreground truncate">{item.product.name}</h3>
-                  <p className="text-muted-foreground text-sm">{item.product.size}</p>
+                  {item.product.size && <p className="text-muted-foreground text-sm">{item.product.size}</p>}
                   <p className="font-heading font-bold text-gradient-primary text-lg mt-1">₹{item.product.price * item.quantity}</p>
                 </div>
                 <div className="flex items-center gap-2 flex-shrink-0">

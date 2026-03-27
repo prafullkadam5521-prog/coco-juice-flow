@@ -1,16 +1,42 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { motion } from "framer-motion";
 import { toast } from "sonner";
+import { useAuth } from "@/context/AuthContext";
 
 const Register = () => {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [submitting, setSubmitting] = useState(false);
+  const { signUp, user } = useAuth();
+  const navigate = useNavigate();
 
-  const handleSubmit = (e: React.FormEvent) => {
+  // Redirect if already logged in
+  if (user) {
+    navigate("/", { replace: true });
+    return null;
+  }
+
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    toast.info("Registration will be enabled with Lovable Cloud. For now, explore the store!");
+    if (!name || !email || !password) {
+      toast.error("Please fill in all fields.");
+      return;
+    }
+    if (password.length < 6) {
+      toast.error("Password must be at least 6 characters.");
+      return;
+    }
+    setSubmitting(true);
+    const { error } = await signUp(email, password, name);
+    setSubmitting(false);
+    if (error) {
+      toast.error(error);
+    } else {
+      toast.success("Account created! Welcome to COCO 🧃");
+      navigate("/");
+    }
   };
 
   return (
@@ -23,10 +49,14 @@ const Register = () => {
             className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
           <input type="email" placeholder="Email address" value={email} onChange={(e) => setEmail(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-          <input type="password" placeholder="Password" value={password} onChange={(e) => setPassword(e.target.value)}
+          <input type="password" placeholder="Password (min 6 characters)" value={password} onChange={(e) => setPassword(e.target.value)}
             className="w-full px-4 py-3 rounded-xl border border-input bg-background text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-ring" />
-          <button type="submit" className="bg-primary text-primary-foreground py-3 rounded-full font-heading font-semibold hover:opacity-90 transition-opacity shadow-button">
-            Create Account
+          <button
+            type="submit"
+            disabled={submitting}
+            className="bg-primary text-primary-foreground py-3 rounded-full font-heading font-semibold hover:opacity-90 transition-opacity shadow-button disabled:opacity-50"
+          >
+            {submitting ? "Creating Account..." : "Create Account"}
           </button>
         </form>
         <p className="text-center text-muted-foreground text-sm mt-6">

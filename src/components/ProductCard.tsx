@@ -1,6 +1,6 @@
 import { motion } from "framer-motion";
 import { Link } from "react-router-dom";
-import { Product } from "@/data/products";
+import { Product, getProductImageUrl } from "@/data/products";
 import { useCart } from "@/context/CartContext";
 import { ShoppingCart, Plus } from "lucide-react";
 import { toast } from "sonner";
@@ -12,10 +12,12 @@ const ProductCard = ({ product, index = 0 }: { product: Product; index?: number 
     e.preventDefault();
     e.stopPropagation();
     addToCart(product);
-    toast.success(`${product.flavor} juice added to cart!`, {
+    toast.success(`${product.name} added to cart!`, {
       icon: "🧃",
     });
   };
+
+  const imageUrl = getProductImageUrl(product.image_url);
 
   return (
     <motion.div
@@ -30,7 +32,7 @@ const ProductCard = ({ product, index = 0 }: { product: Product; index?: number 
           {/* Image container with gradient overlay */}
           <div className="relative aspect-[4/3] overflow-hidden">
             <img
-              src={product.image}
+              src={imageUrl}
               alt={product.name}
               className="w-full h-full object-cover transition-transform duration-700 group-hover:scale-110"
             />
@@ -47,9 +49,11 @@ const ProductCard = ({ product, index = 0 }: { product: Product; index?: number 
             </motion.button>
 
             {/* Size badge */}
-            <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-card/80 backdrop-blur-md text-xs font-semibold text-foreground/80">
-              {product.size}
-            </span>
+            {product.size && (
+              <span className="absolute top-3 left-3 px-3 py-1 rounded-full bg-card/80 backdrop-blur-md text-xs font-semibold text-foreground/80">
+                {product.size}
+              </span>
+            )}
           </div>
 
           {/* Content */}
