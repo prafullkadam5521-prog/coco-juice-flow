@@ -1,15 +1,24 @@
 import { useQuery } from "@tanstack/react-query";
 import { supabase } from "@/lib/supabase";
 import type { Product } from "@/data/products";
+import { localProducts } from "@/data/products";
 
 const fetchProducts = async (): Promise<Product[]> => {
-  const { data, error } = await supabase
-    .from("products")
-    .select("*")
-    .order("name");
+  try {
+    const { data, error } = await supabase
+      .from("products")
+      .select("*")
+      .order("name");
 
-  if (error) throw new Error(error.message);
-  return data as Product[];
+    // If Supabase errors or returns empty, fall back to local data
+    if (error || !data || data.length === 0) {
+      return localProducts;
+    }
+    return data as Product[];
+  } catch {
+    // Network / auth errors — use local data so the shop always works
+    return localProducts;
+  }
 };
 
 export const useProducts = () => {
@@ -27,14 +36,20 @@ export const useProduct = (id: string | undefined) => {
     queryKey: ["product", id],
     queryFn: async () => {
       if (!id) return null;
-      const { data, error } = await supabase
-        .from("products")
-        .select("*")
-        .eq("id", id)
-        .single();
+      try {
+        const { data, error } = await supabase
+          .from("products")
+          .select("*")
+          .eq("id", id)
+          .single();
 
-      if (error) throw new Error(error.message);
-      return data as Product;
+        if (error || !data) {
+          return localProducts.find((p) => p.id === id) ?? null;
+        }
+        return data as Product;
+      } catch {
+        return localProducts.find((p) => p.id === id) ?? null;
+      }
     },
     enabled: !!id,
     staleTime: 5 * 60 * 1000,
